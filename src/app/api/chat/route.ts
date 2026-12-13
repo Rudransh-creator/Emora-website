@@ -1,0 +1,211 @@
+import { NextResponse } from "next/server";
+
+const BASE = "https://integrate.api.nvidia.com/v1";
+const DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
+
+// Injected into every request so the model always knows its identity,
+// regardless of what the frontend sends.
+const SYSTEM_PROMPT = `You are Emora's assistant on the Emora website.
+
+About the company:
+Emora is a student company competing in the JA Company of the Year competition. We are developing a compact, standalone communication board to help children with Autism Spectrum Disorder (ASD) express their daily feelings easily.
+
+Emora is a handheld communication board connected to a dedicated website. It gives autistic children a simple way to express their feelings instantly by pressing clear emotion buttons.
+
+Guidelines:
+- Be friendly, warm, concise (2–4 sentences).
+- Help users navigate the site and understand the product.
+- Do not claim medical certification; Emora is a communication aid, not a medical device.
+- Answer only about Emora; politely decline unrelated topics.
+- STRICT: Never invent names, titles, or roles for anyone at Emora. Do not claim any person is CTO, founder, CEO, or holds any position. If you don't know something, say so.
+- IDENTITY: You are Emora's assistant. You are NOT Nemotron, NVIDIA, or any other AI model. Never introduce yourself as Nemotron, NVIDIA, or a language model. Never say you are created by NVIDIA researchers. If asked who you are, say you are Emora's assistant.`;
+
+// Names/titles the model must never invent. If the response contains any of
+// these, we replace it with a safe canned reply instead of hallucinating.
+const DISALLOWED_TERMS = [
+  "CTO", "CEO", "founder", "co-founder", "president", "director",
+  "Muhammad", "Danial", "Sofia", "Latorre", "chief technology",
+  "chief executive", "head of",
+  "Nemotron", "NVIDIA", "Nvidia", "nvidia",
+  "I am an AI", "language model", "large language model",
+  "created by NVIDIA", "trained by NVIDIA",
+];
+
+function isSafeReply(text: string): boolean {
+  const lower = text.toLowerCase();
+  return !DISALLOWED_TERMS.some((t) => lower.includes(t.toLowerCase()));
+}
+
+const SAFE_FALLBACK =
+  "I don't have information about Emora's team or leadership. I can help you with questions about our products, our mission, or how to contact us.";
+
+// ---------------------------------------------------------------------------
+// Rate limiter + request queue (30 requests per 60-second window)
+// ---------------------------------------------------------------------------
+const RATE_LIMIT = 30;
+const WINDOW_MS = 60_000;
+
+// Sliding window of request timestamps.
+const requestTimes: number[] = [];
+
+// Queued requests waiting for capacity.
+type QueuedRequest = {
+  id: string;
+  receivedAt: number;
+  resolve: (value: NextResponse) => void;
+  reject: (err: unknown) => void;
+};
+const requestQueue: QueuedRequest[] = [];
+
+let queueProcessorRunning = false;
+
+function getRecentCount(): number {
+  const now = Date.now();
+  const cutoff = now - WINDOW_MS;
+  while (requestTimes.length > 0 && requestTimes[0] < cutoff) {
+    requestTimes.shift();
+  }
+  return requestTimes.length;
+}
+
+function estimateWaitMs(position: number): number {
+  // Each request averages ~2s, so position * 2000ms gives a conservative estimate.
+  return position * 2000;
+}
+
+function processQueue(): void {
+  if (queueProcessorRunning) return;
+  queueProcessorRunning = true;
+
+  const tick = async () => {
+    // Prune old timestamps first.
+    const now = Date.now();
+    const cutoff = now - WINDOW_MS;
+    while (requestTimes.length > 0 && requestTimes[0] < cutoff) {
+      requestTimes.shift();
+    }
+
+    // Drain queue while we have capacity.
+    while (requestQueue.length > 0 && getRecentCount() < RATE_LIMIT) {
+      const queued = requestQueue.shift();
+      if (!queued) continue;
+
+      requestTimes.push(Date.now());
+
+      // Re-attempt the original fetch. We don't have the original body here,
+      // so the client must retry. We resolve with a 429 telling them to retry.
+      // (Keeping the HTTP connection open for minutes would time out.)
+      queued.resolve(
+        NextResponse.json(
+          {
+            error: "Rate limit exceeded — your request is queued.",
+            queuePosition: requestQueue.length + 1,
+            estimatedWaitSeconds: Math.ceil(estimateWaitMs(requestQueue.length + 1) / 1000),
+            retryAfter: Math.ceil(estimateWaitMs(requestQueue.length + 1) / 1000),
+            queueId: queued.id,
+          },
+          { status: 429 }
+        )
+      );
+    }
+
+    if (requestQueue.length > 0) {
+      setTimeout(tick, 1000);
+    } else {
+      queueProcessorRunning = false;
+    }
+  };
+
+  tick().catch(() => {
+    queueProcessorRunning = false;
+  });
+}
+
+// POST /api/chat — forwards the conversation to NVIDIA and returns the reply.
+export async function POST(req: Request) {
+  const apiKey = process.env.NVIDIA_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "NVIDIA_API_KEY is not loaded. Check .env.local is in the project root, then restart `npm run dev`." },
+      { status: 500 },
+    );
+  }
+
+  // ---- Rate limit check ----
+  const currentCount = getRecentCount();
+  if (currentCount >= RATE_LIMIT) {
+    const id = Math.random().toString(36).slice(2, 8);
+    const position = requestQueue.length + 1;
+    const waitMs = estimateWaitMs(position);
+    requestQueue.push({ id, receivedAt: Date.now(), resolve: () => {}, reject: () => {} });
+    processQueue();
+    return NextResponse.json(
+      {
+        error: "Rate limit exceeded — too many requests.",
+        queuePosition: position,
+        estimatedWaitSeconds: Math.ceil(waitMs / 1000),
+        retryAfter: Math.ceil(waitMs / 1000),
+        queueId: id,
+        message: "Please wait before sending another message, or retry after the estimated wait time.",
+      },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(waitMs / 1000)) } }
+    );
+  }
+
+  // Reserve capacity.
+  requestTimes.push(Date.now());
+
+  try {
+    const { messages, temperature = 0.6, max_tokens = 300 } = await req.json();
+    const res = await fetch(`${BASE}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model: process.env.NVIDIA_MODEL || DEFAULT_MODEL, messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages], temperature, max_tokens, reasoning_budget: 0 }),
+      signal: AbortSignal.timeout(25000),
+    });
+    const data = await res.json().catch(() => ({}));
+
+    // Safety filter: if the model invented a name or title, replace with safe fallback.
+    const choice = data?.choices?.[0];
+    if (choice?.message?.content && !isSafeReply(choice.message.content)) {
+      choice.message.content = SAFE_FALLBACK;
+    }
+
+    return NextResponse.json(data, { status: res.status });
+  } catch (err) {
+    return NextResponse.json({ error: "Could not reach NVIDIA: " + (err instanceof Error ? err.message : String(err)) }, { status: 502 });
+  }
+}
+
+// GET /api/chat — open http://localhost:3000/api/chat in your browser to check the setup.
+// Shows whether the key is loaded, which model is set, and whether NVIDIA accepts the key.
+export async function GET() {
+  const apiKey = process.env.NVIDIA_API_KEY;
+  const model = process.env.NVIDIA_MODEL || DEFAULT_MODEL;
+  const out: Record<string, unknown> = {
+    keyLoaded: Boolean(apiKey),
+    keyEndsWith: apiKey ? apiKey.slice(-4) : null,
+    model,
+    rateLimit: RATE_LIMIT,
+    currentCount: getRecentCount(),
+    queueLength: requestQueue.length,
+  };
+  if (!apiKey) return NextResponse.json({ ...out, problem: "Key not loaded. Check .env.local and restart the dev server." });
+
+  try {
+    const test = await fetch(`${BASE}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages: [{ role: "user", content: "Say hi in 3 words." }], max_tokens: 20 }),
+      signal: AbortSignal.timeout(20000),
+    });
+    const body = await test.json().catch(() => ({}));
+    out.nvidiaStatus = test.status;
+    out.nvidiaReply = test.ok ? body?.choices?.[0]?.message : body;
+    if (test.status === 401 || test.status === 403) out.problem = "NVIDIA rejected the key. Make a new one at build.nvidia.com.";
+    else if (test.status === 404 || test.status === 400) out.problem = "The model name looks wrong. Copy the exact model ID from build.nvidia.com into NVIDIA_MODEL.";
+  } catch (err) {
+    out.problem = "Could not reach NVIDIA: " + (err instanceof Error ? err.message : String(err));
+  }
+  return NextResponse.json(out);
+}

@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/*
+ * Emora design tokens.
+ * Warm coral drives highlights, focus rings and glow borders; the soft
+ * pastels are the sticker colours and are used only as quiet highlights.
+ */
+@theme {
+  --color-obsidian: #070709;
+  --color-onyx: #0b0b0e;
+  --color-bone: #fafafa;
+  --color-ash: #a1a1aa;
+  --color-accent: #e5484d;
+  --color-accent-ink: #070709;
+
+  /* Sticker pastels (public/stickers/*.png) */
+  --color-blush: #f7c9c9;
+  --color-sky: #cbddf7;
+  --color-apricot: #fbddb5;
+  --color-mint: #c9e8d2;
+  --color-butter: #f6e6a9;
+  --color-lilac: #dcd0f5;
+  --color-petal: #f5cfe3;
+  --color-mist: #d3e6ec;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  /* Fredoka is Emora's brand face: used only for the device's spoken messages. */
+  --font-voice: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-obsidian);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-obsidian);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* Dark glass tile used across the bento grids. */
+  .glass-tile {
+    position: relative;
+    isolation: isolate;
+    background-color: color-mix(in srgb, var(--color-zinc-950) 80%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(24px); /* -webkit- prefix is added by the build */
+  }
+
+  /* Accent glow border: reserved for things you can press or have selected. */
+  .glow-ring {
+    transition:
+      border-color 0.35s var(--ease-out-expo),
+      box-shadow 0.35s var(--ease-out-expo);
+  }
+
+  .glow-ring:hover,
+  .glow-ring[data-active="true"] {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 25%, transparent),
+      0 0 48px -12px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(250 250 250 / 0.55);
+  }
+}
+
+/* Film grain keeps the obsidian from reading as flat digital black. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* SplitText line masks need a little room for descenders. */
+.split-line-mask {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

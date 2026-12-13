@@ -1,0 +1,31 @@
+First, read and analyze index.html and order.html in this directory, along with the product photos, PayNow QR code image (or embedded PayNow QR asset in order.html), and sticker sheet PDF (emora stickers), to extract all brand identity, copy, pricing, 6-button Feelings Board logic, and PayNow/PayLah! order flow.
+Next, create a _reference/ folder and move index.html, order.html, the raw product photos, PayNow QR asset (if present as a standalone file), and the sticker PDF into it so nothing is overwritten. Then initialize a new Next.js project (App Router, TypeScript, Tailwind CSS, ESLint, src/ directory, default @/* import alias) in the current directory without interactive prompts.
+Immediately install the following required packages via npm:
+gsap @gsap/react lenis lucide-react three @types/three @react-three/fiber @react-three/drei
+Also use Python (PIL / pypdfium2 or pdf2image / OpenCV) to:
+1. Extract the circular emotion stickers and the rectangular emora logo from the sticker PDF at high resolution with transparent backgrounds, saving them to public/stickers/.
+2. Composite the circular stickers cleanly onto the physical buttons of the product photos (matching perspective and lighting) and save the finished product images to public/images/emora-product-*.png (also copy the clean unedited product photos into public/images/).
+3. Copy or extract the PayNow QR code image cleanly at high resolution into public/images/paynow-qr.png (whether it exists as a separate image file in the directory or as an embedded image/base64 asset inside order.html), ensuring sharp contrast and an intact quiet zone so banking apps scan it reliably.
+Once assets and packages are ready, migrate and upgrade both pages into an ultra-dynamic, editorial Next.js application (/ from index.html and /order from order.html) for Emora.
+Follow these strict architecture, visual, and motion engineering rules:
+1. Preserve Content & Singapore Order Flow:
+	• Carry over all real copy, mission values (E-M-O-R-A), hardware specs (76 × 43 mm PCB, Seeed XIAO ESP32-S3, 500 mAh Li-Po, 6 tactile switches, piezo buzzer), contact links (+65 9891 3309, emora.co.sg@gmail.com), and the 6 customizable buttons (I need help, I need a break, I'm overwhelmed, I'm hungry, I'm okay, I want to leave).
+	• Preserve the full /order page logic from order.html (board quantity stepper, 6-button customizer using the extracted sticker icons, GIIS Smart Campus Singapore pick-up details, PayNow / DBS PayLah! QR payment flow, and WhatsApp/email confirmation generator).
+	• PayNow QR Code Integration on /order: Render the scannable public/images/paynow-qr.png inside a high-contrast, white-padded card container (bg-white p-4 rounded-2xl) so dark mode never interferes with camera scanning. Display the exact calculated SGD total, PayNow recipient/UEN/mobile number (+65 9891 3309), dynamic payment reference code, a one-click Download QR button (for mobile users uploading the QR image directly into their banking app), and a Copy PayNow Number / Reference button.
+2. Smooth Scroll & GSAP Sync:
+	• Wrap the app in a client-side SmoothScrollProvider using lenis (lerp: 0.08, smoothWheel: true) synced directly with GSAP's ScrollTrigger.update and gsap.ticker for zero scroll jitter.
+3. Dynamic "Aura" Hero Showcase (/ Page - 300vh Pinned Stage):
+	• Replace the old basic 3D hero mesh with a 300vh pinned editorial stage showcasing the composited Emora product photos (public/images/emora-product-*.png) floating in a subtle reactive aura glow with smooth 3D parallax tilt, scroll-driven zoom/angle transitions, and interactive clickable hotspots over the 6 sticker buttons (pressing a button triggers a soft Web Audio chime and updates a live caregiver phone notification preview).
+	• If /hero-loop.mp4 is added to public/ later, support scrubbing its currentTime via GSAP ScrollTrigger (scrub: 0.5).
+4. Kinetic Typography Milestones:
+	• As the user scrubs through the 300vh hero stage, mask-reveal 3 oversized headlines (text-5xl md:text-8xl font-bold tracking-tighter) at 15%, 50%, and 85% scroll progress:
+		• Milestone 1: "FEELINGS WITHOUT WORDS"
+		• Milestone 2: "SIX BUTTONS. ONE VOICE."
+		• Milestone 3: "INSTANT CAREGIVER CONNECTION"
+5. Upgraded Internal Hardware 3D Model ("What's Inside the Shell"):
+	• Keep a detailed, high-craft @react-three/fiber 3D exploded-view hardware showcase in the "What's inside the shell" section showing the 76 × 43 mm PCB, Seeed XIAO ESP32-S3, 6 tactile switches with the extracted sticker caps, piezo buzzer, Li-Po battery, and color-coded wire traces (D1–D6, GND, BAT+, D7).
+	• Fix navigation: enable smooth OrbitControls damping (dampingFactor={0.06}), disable scroll-wheel zoom hijacking by default (enableZoom={false} unless inspect mode is toggled), clamp polar angles so it never flips upside-down, and add smooth camera preset buttons (Exploded View, PCB & Wiring, Reset View).
+6. Editorial Bento, Sticker Picker & Aesthetic:
+	• Build a sleek dark-obsidian editorial Bento grid (#070709 background, #FAFAFA text, bg-zinc-950/80 border-white/10 backdrop-blur-xl) accented with warm coral (#E5484D) and soft pastel highlights matching the emora brand palette.
+	• Include a reusable MagneticButton component (using GSAP quickTo) and staggered line-by-line scroll reveals (y: 40, opacity: 0, power4.out).
+Execute all terminal commands, process the sticker PDF, PayNow QR asset, and product photos, create all components, verify zero TypeScript or build errors, and start the dev server when finished.
