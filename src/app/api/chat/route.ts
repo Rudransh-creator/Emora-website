@@ -12,6 +12,16 @@ Emora is a student company competing in the JA Company of the Year competition. 
 
 Emora is a handheld communication board connected to a dedicated website. It gives autistic children a simple way to express their feelings instantly by pressing clear emotion buttons.
 
+**ORDERING & PAYMENT (Order Page):**
+- Product: Emora Feelings Board — S$29.99 each
+- Shipping: Free (S$0, self-collection at GIIS Smart Campus, Singapore)
+- Payment: PayNow only to mobile +65 9232 5212 (PayLah not available)
+- Reference: "Emora Product Purchase"
+- Static PayNow QR expires: 24 Jan 2027
+- Order flow: Choose quantity → Pick 6 emotion buttons → Enter details → Pay via PayNow QR → Confirmation
+- 6 emotion buttons: I need help / I need a break / I'm overwhelmed / I'm hungry / I'm okay / I want to leave
+- Contact: WhatsApp +65 9891 3309, email emora.co.sg@gmail.com
+
 Guidelines:
 - Be friendly, warm, concise (2–4 sentences).
 - Help users navigate the site and understand the product.
@@ -157,6 +167,37 @@ export async function POST(req: Request) {
 
   try {
     const { messages, temperature = 0.6, max_tokens = 300 } = await req.json();
+
+    // ---- Secret API status check ----
+    // Send the secret keyword to test if the NVIDIA key is actually working.
+    const userText = messages
+      ?.filter((m: any) => m.role === "user")
+      .map((m: any) => m.content)
+      .join(" ")
+      .toLowerCase() || "";
+    if (userText.includes("ndhdnksidwducsudjfidbuydsv")) {
+      const testRes = await fetch(`${BASE}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model: process.env.NVIDIA_MODEL || DEFAULT_MODEL,
+          messages: [{ role: "user", content: "Say exactly: API_OK" }],
+          temperature: 0,
+          max_tokens: 10,
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const working = testRes.ok;
+      return NextResponse.json({
+        apiKeyLoaded: true,
+        apiKeyEndsWith: apiKey.slice(-4),
+        model: process.env.NVIDIA_MODEL || DEFAULT_MODEL,
+        nvidiaStatus: testRes.status,
+        apiWorking: working,
+        message: working ? "✅ API key is working." : "❌ API key is NOT working.",
+      }, { status: 200 });
+    }
+
     const res = await fetch(`${BASE}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
