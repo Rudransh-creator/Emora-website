@@ -33,7 +33,6 @@ export const NAV_LINKS = [
 ] as const;
 
 export const HERO = {
-  eyebrow: "New: Palm-Sized Feelings Board",
   intro:
     "Emora is a pocket-sized AAC communicator with six customizable buttons, a gentle buzzer, and Wi-Fi that delivers your message straight to a caregiver’s phone.",
   title: "A voice for feelings that are hard to say.",

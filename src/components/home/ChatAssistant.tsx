@@ -22,7 +22,7 @@ Emora is a student company competing in the JA Company of the Year competition. 
 Emora is a handheld communication board connected to a dedicated website. It gives autistic children a simple way to express their feelings instantly by pressing clear emotion buttons. By providing immediate visual expression without relying on apps or complex handheld setups, Emora helps teachers in special education classrooms by eliminating guesswork during moments of non-verbal distress, reducing student frustration and potential meltdowns, and allowing educators to quickly identify a child's exact needs to maintain a calm, supportive learning environment.
 
 **ORDERING & PAYMENT (Order Page):**
-- Product: Emora Feelings Board — S$29.99 each
+- Product: Emora Feelings Board — S$34.99 each
 - Shipping: Free (S$0, self-collection at GIIS Smart Campus, Singapore)
 - Payment: PayNow only to mobile +65 9232 5212 (PayLah not available)
 - Reference: "Emora Product Purchase"

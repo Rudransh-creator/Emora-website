@@ -20,9 +20,9 @@ npm run build    # production build (no network needed: fonts are self-hosted)
 ## Payments (PayNow only)
 
 `public/images/paynow-qr.png` is a clean, re-rendered copy of the bank-issued QR (same payload, verified by decoding):
-PayNow to mobile **+65 9232 5212**, **S$29.99 fixed (not editable)**, reference "Emora Product Purchase", **expires 24 Jan 2027**.
+PayNow to mobile **+65 9232 5212**, **S$34.99 fixed (not editable)**, reference "Emora Product Purchase", **expires 24 Jan 2027**.
 
-- 1 board (S$29.99): the page shows that bank QR as-is.
+- 1 board (S$34.99): the page shows that bank QR as-is.
 - Any other total, or after the expiry date: the page generates a PayNow QR for the exact total and the order reference, paying the same number.
 - If you get a new bank QR, replace the PNG and update `CONFIG.staticQr` (amount, reference, expiry) to match.
 

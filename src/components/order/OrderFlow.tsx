@@ -139,7 +139,7 @@ export default function OrderFlow() {
   );
 
   /* ---------- QR ----------
-     One board = exactly the bank-issued QR's fixed S$29.99, so that image is
+     One board = exactly the bank-issued QR's fixed S$34.99, so that image is
      shown as-is. Any other total gets a PayNow QR generated for the exact
      amount and this order's reference, paying the same PayNow number. */
   const useStaticQr = configured && staticQrFits(t.total, todayISO, config);
@@ -498,7 +498,7 @@ export default function OrderFlow() {
                   </p>
                 </div>
                 <p className="mb-5 text-sm text-ash">
-                  Outside Singapore? We don&apos;t offer online delivery for international orders yet. Please contact us and we&apos;ll arrange it with you.
+                  We don&apos;t offer delivery yet. Please contact us and we&apos;ll arrange it with you.
                 </p>
                 <MagneticButton href="/#contact" variant="ghost" size="sm">
                   Contact Us
@@ -544,7 +544,7 @@ export default function OrderFlow() {
                 {/* Always white, so dark mode never interferes with scanning. */}
                 <div data-qr className="mx-auto w-fit rounded-2xl bg-white p-4 shadow-[0_0_80px_-24px_var(--color-accent)]">
                   {useStaticQr ? (
-                    <Image src={config.staticQr.src} alt="PayNow QR code for S$29.99" width={876} height={876} className="block size-[260px] max-h-[70vw] max-w-[70vw]" priority />
+                    <Image src={config.staticQr.src} alt="PayNow QR code for S$34.99" width={876} height={876} className="block size-[260px] max-h-[70vw] max-w-[70vw]" priority />
                   ) : (
                     <canvas ref={qrCanvas} width={300} height={300} aria-label={`PayNow QR code for ${money(t.total)}`} className="block size-[260px] max-h-[70vw] max-w-[70vw]" />
                   )}

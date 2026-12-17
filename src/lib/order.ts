@@ -5,14 +5,14 @@ import { STICKERS, type StickerKey } from "./content";
    SHOP SETTINGS
    Price, PayNow proxy and the static QR below come from the bank-issued
    PayNow QR (public/images/paynow-qr.png), decoded:
-     proxy  MOBILE +65 9232 5212   amount  S$29.99 (not editable)
+     proxy  MOBILE +65 9232 5212   amount  S$34.99 (not editable)
      ref    "Emora Product Purchase"   expires 2027-01-24
    If priceSGD or paynowValue is emptied, the page shows "Online ordering
    opens soon" and payment switches off, as in the reference.
    ===================================================================== */
 export const CONFIG = {
   productName: "Emora Feelings Board",
-  priceSGD: 29.99 as number | null, // unit price in SGD
+  priceSGD: 34.99 as number | null, // unit price in SGD
   shippingSGD: 0, // flat delivery fee in SGD (0 = free; pick-up only)
   paynowType: "MOBILE" as "UEN" | "MOBILE",
   paynowValue: "+6592325212" as string | null, // proxy encoded in generated QRs
@@ -24,7 +24,7 @@ export const CONFIG = {
   /** The bank-issued QR. Used when the order total equals its fixed amount. */
   staticQr: {
     src: "/images/paynow-qr.png",
-    amount: 29.99,
+    amount: 34.99,
     reference: "Emora Product Purchase",
     expires: "2027-01-24",
   },
