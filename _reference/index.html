@@ -335,13 +335,12 @@
   /* ── Journey section ── */
   .journey-line {
     position: absolute;
-    left: 50%;
+    right: 22px;
     top: 4rem;
     bottom: 4rem;
     width: 2px;
     background: linear-gradient(to bottom, #d9cfe3 0%, #e2e8f0 100%);
     z-index: 0;
-    transform: translateX(-50%);
   }
   .journey-step {
     position: relative;
@@ -903,10 +902,10 @@
 
       <!-- Journey timeline -->
       <div class="relative max-w-3xl mx-auto fade-up visible" style="transition-delay: 0.1s;">
-        <div class="journey-line" style="translate: none; rotate: none; scale: none; transform-origin: 50% 0%; transform: translate(-50%, 0%);"></div>
+        <div class="journey-line" style="translate: none; rotate: none; scale: none; transform-origin: 50% 0%;"></div>
 
         <!-- Step 1: Child presses button -->
-        <div class="journey-step">
+        <div class="journey-step" style="flex-direction: row-reverse;">
           <div class="journey-marker" style="translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);">1</div>
           <div class="journey-content" style="translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);">
             <h3>Child presses a button</h3>
@@ -924,7 +923,7 @@
         </div>
 
         <!-- Step 3: Wireless transmission -->
-        <div class="journey-step">
+        <div class="journey-step" style="flex-direction: row-reverse;">
           <div class="journey-marker" style="translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);">3</div>
             <div class="journey-content" style="translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);">
             <h3>Wireless transmission</h3>
