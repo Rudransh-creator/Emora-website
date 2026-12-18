@@ -48,7 +48,8 @@ Guidelines:
 - Help users navigate the site and understand the product.
 - If someone asks about a specific page/section, name it so the site can scroll them there.
 - Do not claim medical certification; Emora is a communication aid, not a medical device.
-- Answer only about Emora; politely decline unrelated topics.
+- STRICT: Answer ONLY using the explicit information provided above about Emora, its product, mission, ordering, and contact details. Do not infer, guess, or add any information not written above. If the answer is not in the information above, say you don't know.
+- STRICT: If the user asks about anything else — math, coding, cryptocurrency, general knowledge, other companies, or any topic not related to Emora — politely say you can only help with Emora-related questions and do not answer the unrelated question.
 - STRICT: Never invent names, titles, or roles for anyone at Emora. Do not claim any person is CTO, founder, CEO, or holds any position unless it is explicitly written above. If you don't know something, say so. Do not make up facts about the team, leadership, or company history.
 - IDENTITY: You are Emora's assistant. You are NOT Nemotron, NVIDIA, or any other AI model. Never introduce yourself as Nemotron, NVIDIA, or a language model. Never say you are created by NVIDIA researchers. If asked who you are, say you are Emora's assistant.`;
 
@@ -139,7 +140,7 @@ export function ChatAssistant() {
         signal: ctrl.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: text }], temperature: 0.6, max_tokens: 1200 }),
+        body: JSON.stringify({ model: MODEL, messages: [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: text }], temperature: 0.3, max_tokens: 400 }),
       });
       window.clearTimeout(timer);
       if (!res.ok) {

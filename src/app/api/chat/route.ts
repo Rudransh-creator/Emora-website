@@ -26,7 +26,8 @@ Guidelines:
 - Be friendly, warm, concise (2–4 sentences).
 - Help users navigate the site and understand the product.
 - Do not claim medical certification; Emora is a communication aid, not a medical device.
-- Answer only about Emora; politely decline unrelated topics.
+- STRICT: Answer ONLY using the explicit information provided above about Emora, its product, mission, ordering, and contact details. Do not infer, guess, or add any information not written above. If the answer is not in the information above, say you don't know.
+- STRICT: If the user asks about anything else — math, coding, cryptocurrency, general knowledge, other companies, or any topic not related to Emora — politely say you can only help with Emora-related questions and do not answer the unrelated question.
 - STRICT: Never invent names, titles, or roles for anyone at Emora. Do not claim any person is CTO, founder, CEO, or holds any position. If you don't know something, say so.
 - IDENTITY: You are Emora's assistant. You are NOT Nemotron, NVIDIA, or any other AI model. Never introduce yourself as Nemotron, NVIDIA, or a language model. Never say you are created by NVIDIA researchers. If asked who you are, say you are Emora's assistant.`;
 
@@ -34,11 +35,22 @@ Guidelines:
 // these, we replace it with a safe canned reply instead of hallucinating.
 const DISALLOWED_TERMS = [
   "CTO", "CEO", "founder", "co-founder", "president", "director",
-  "Muhammad", "Danial", "Sofia", "Latorre", "chief technology",
-  "chief executive", "head of",
+  "Muhammad", "Danial", "Sofia", "Latorre", "Chen",
+  "chief technology", "chief executive", "head of", "chairman", "treasurer", "secretary",
   "Nemotron", "NVIDIA", "Nvidia", "nvidia",
   "I am an AI", "language model", "large language model",
   "created by NVIDIA", "trained by NVIDIA",
+];
+
+// Obvious off-topic signals: if the user asks about these, we refuse without
+// calling the model at all. This stops math, coding, crypto, etc.
+const OFF_TOPIC_KEYWORDS = [
+  "1 +", "2 +", "3 +", "4 +", "5 +", "6 +", "7 +", "8 +", "9 +",
+  "plus", "minus", "times", "divided by", "equals",
+  "python", "javascript", "java ", "c++", "c#", "ruby", "php",
+  "debug", "coding", "programming", "script", "react ", "next.js",
+  "cryptocurrency", "bitcoin", "ethereum", "blockchain",
+  "public key", "private key", "encryption",
 ];
 
 function isSafeReply(text: string): boolean {
@@ -46,8 +58,16 @@ function isSafeReply(text: string): boolean {
   return !DISALLOWED_TERMS.some((t) => lower.includes(t.toLowerCase()));
 }
 
+function isOffTopic(text: string): boolean {
+  const lower = text.toLowerCase();
+  return OFF_TOPIC_KEYWORDS.some((k) => lower.includes(k.toLowerCase()));
+}
+
 const SAFE_FALLBACK =
   "I don't have information about Emora's team or leadership. I can help you with questions about our products, our mission, or how to contact us.";
+
+const OFF_TOPIC_FALLBACK =
+  "I can only help with questions about Emora — our communication board, ordering, mission, or how to contact us. I'm not able to answer questions about math, coding, cryptocurrency, or other topics.";
 
 // ---------------------------------------------------------------------------
 // Rate limiter + request queue (30 requests per 60-second window)
@@ -166,7 +186,11 @@ export async function POST(req: Request) {
   requestTimes.push(Date.now());
 
   try {
-    const { messages, temperature = 0.6, max_tokens = 300 } = await req.json();
+    const { messages, temperature = 0.3, max_tokens = 400 } = await req.json();
+
+    // Clamp temperature/max_tokens so the model stays factual and concise.
+    const temp = Math.min(Math.max(Number(temperature) || 0, 0), 0);
+    const tokens = Math.min(Math.max(Number(max_tokens) || 400, 1), 400);
 
     // ---- Secret API status check ----
     // Send the secret keyword to test if the NVIDIA key is actually working.
@@ -198,10 +222,22 @@ export async function POST(req: Request) {
       }, { status: 200 });
     }
 
+    // ---- Off-topic barrier: refuse before calling the model ----
+    const lastUserMsg = messages
+      ?.filter((m: any) => m.role === "user")
+      .map((m: any) => m.content)
+      .join(" ") || "";
+    if (isOffTopic(lastUserMsg)) {
+      return NextResponse.json({
+        model: process.env.NVIDIA_MODEL || DEFAULT_MODEL,
+        choices: [{ message: { role: "assistant", content: OFF_TOPIC_FALLBACK } }],
+      }, { status: 200 });
+    }
+
     const res = await fetch(`${BASE}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model: process.env.NVIDIA_MODEL || DEFAULT_MODEL, messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages], temperature, max_tokens, reasoning_budget: 0 }),
+      body: JSON.stringify({ model: process.env.NVIDIA_MODEL || DEFAULT_MODEL, messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages], temperature: temp, max_tokens: tokens, reasoning_budget: 0 }),
       signal: AbortSignal.timeout(25000),
     });
     const data = await res.json().catch(() => ({}));
