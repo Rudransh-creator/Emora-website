@@ -29,6 +29,7 @@ export const NAV_LINKS = [
   { id: "how-it-works", label: "How It Works" },
   { id: "mission", label: "Mission" },
   { id: "specs", label: "Specs" },
+  { id: "team", label: "Team" },
   { id: "contact", label: "Contact" },
 ] as const;
 
@@ -240,3 +241,12 @@ export const ORDER_CTA = {
   text: "Collect it at GIIS Smart Campus, then pay with PayNow.",
   button: "Order Now",
 };
+
+export const TEAM = [
+  { name: "Rudransh Arora", title: "CTO of Emora", role: "Head of Technology" },
+  { name: "Pranav Ramnath", title: "CEO of Emora", role: "President" },
+  { name: "Inesh Ihom Saifullah", title: "CFO of Emora", role: "Head of Finance" },
+  { name: "Harshadha Ganapathiraman", title: "CMO of Emora", role: "Head of Marketing" },
+  { name: "Ponmanikandan Ponraj", title: "CPO of Emora", role: "Head of Productions" },
+  { name: "Purvi Gupta", title: "COO of Emora", role: "Head of Personal Relations" },
+] as const;

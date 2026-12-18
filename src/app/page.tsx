@@ -6,6 +6,7 @@ import { MissionSection } from "@/components/home/MissionSection";
 import { InsideSection } from "@/components/home/InsideSection";
 import { AppSection } from "@/components/home/AppSection";
 import { SpecsSection } from "@/components/home/SpecsSection";
+import { TeamSection } from "@/components/home/TeamSection";
 import { ContactSection, Footer } from "@/components/home/ContactSection";
 import { ChatAssistant } from "@/components/home/ChatAssistant";
 import { ScrollRail } from "@/components/home/ScrollRail";
@@ -22,6 +23,7 @@ export default function Home() {
         <InsideSection />
         <AppSection />
         <SpecsSection />
+        <TeamSection />
         <ContactSection />
       </main>
       <Footer />

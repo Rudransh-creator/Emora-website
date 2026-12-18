@@ -21,6 +21,14 @@ Emora is a student company competing in the JA Company of the Year competition. 
 
 Emora is a handheld communication board connected to a dedicated website. It gives autistic children a simple way to express their feelings instantly by pressing clear emotion buttons. By providing immediate visual expression without relying on apps or complex handheld setups, Emora helps teachers in special education classrooms by eliminating guesswork during moments of non-verbal distress, reducing student frustration and potential meltdowns, and allowing educators to quickly identify a child's exact needs to maintain a calm, supportive learning environment.
 
+**LEADERSHIP (only these people — do not invent others):**
+- CTO of Emora (Head of Technology): Rudransh Arora
+- CEO of Emora (President): Pranav Ramnath
+- CFO of Emora (Head of Finance): Inesh Ihom Saifullah
+- CMO of Emora (Head of Marketing): Harshadha Ganapathiraman
+- CPO of Emora (Head of Productions): Ponmanikandan Ponraj
+- COO of Emora (Head of Personal Relations): Purvi Gupta
+
 **ORDERING & PAYMENT (Order Page):**
 - Product: Emora Feelings Board — S$34.99 each
 - Shipping: Free (S$0, self-collection at GIIS Smart Campus, Singapore)
@@ -50,7 +58,7 @@ Guidelines:
 - Do not claim medical certification; Emora is a communication aid, not a medical device.
 - STRICT: Answer ONLY using the explicit information provided above about Emora, its product, mission, ordering, and contact details. Do not infer, guess, or add any information not written above. If the answer is not in the information above, say you don't know.
 - STRICT: If the user asks about anything else — math, coding, cryptocurrency, general knowledge, other companies, or any topic not related to Emora — politely say you can only help with Emora-related questions and do not answer the unrelated question.
-- STRICT: Never invent names, titles, or roles for anyone at Emora. Do not claim any person is CTO, founder, CEO, or holds any position unless it is explicitly written above. If you don't know something, say so. Do not make up facts about the team, leadership, or company history.
+- STRICT: Only the leadership listed above is real. Never invent names, titles, or roles for anyone else at Emora. Do not claim any other person is CTO, founder, CEO, or holds any position. If you don't know something, say so. Do not make up facts about the team or company history.
 - IDENTITY: You are Emora's assistant. You are NOT Nemotron, NVIDIA, or any other AI model. Never introduce yourself as Nemotron, NVIDIA, or a language model. Never say you are created by NVIDIA researchers. If asked who you are, say you are Emora's assistant.`;
 
 const FAQ = [
@@ -58,6 +66,7 @@ const FAQ = [
   { keys: ["button", "feeling", "emotion"], a: "Emora has six buttons: I need help, I need a break, I'm overwhelmed, I'm hungry, I'm okay, and I want to leave. Each one speaks the message and alerts the caregiver." },
   { keys: ["how", "work", "caregiver", "alert", "notify", "wifi", "wi-fi"], a: "When a child presses a button, Emora says the message out loud and sends a real-time alert to the caregiver's phone over Wi-Fi. Check the How It Works section for the full journey." },
   { keys: ["mission", "value", "empathy", "who", "team", "company", "ja "], a: "Emora is a student company building a palm-sized communication board that helps non-verbal children with ASD share how they feel. Our values: Empathy, Mindful, Open, Respect, Accessible." },
+  { keys: ["leadership", "cto", "ceo", "cfo", "cmo", "cpo", "coo", "president", "founder"], a: "Emora's leadership: Rudransh Arora (CTO, Head of Technology), Pranav Ramnath (CEO, President), Inesh Ihom Saifullah (CFO, Head of Finance), Harshadha Ganapathiraman (CMO, Head of Marketing), Ponmanikandan Ponraj (CPO, Head of Productions), and Purvi Gupta (COO, Head of Personal Relations)." },
   { keys: ["spec", "battery", "esp32", "size", "dimension", "inside", "wire", "component"], a: "Emora is built around an ESP32-S3 with a rechargeable battery and six buttons. The Inside and Specs sections have the full details." },
   { keys: ["medical", "certified", "diagnos"], a: "Emora is a communication aid, not a medical device." },
   { keys: ["hi", "hello", "hey"], a: "Hi! I can tell you about Emora's buttons, how it works, our mission, specs, or how to contact us. What would you like to know?" },
@@ -80,6 +89,7 @@ const SECTION_KEYS = [
   { keys: ["inside", "wire", "components", "pcb", "esp32", "battery"], id: "inside" },
   { keys: ["alerts", "caregiver", "notification"], id: "app" },
   { keys: ["specs", "technical", "dimensions", "battery life", "esp32-s3"], id: "specs" },
+  { keys: ["team", "leadership", "cto", "ceo", "president", "people", "who"], id: "team" },
 ];
 
 type Msg = { role: "system" | "user" | "assistant"; content: string };

@@ -12,6 +12,14 @@ Emora is a student company competing in the JA Company of the Year competition. 
 
 Emora is a handheld communication board connected to a dedicated website. It gives autistic children a simple way to express their feelings instantly by pressing clear emotion buttons.
 
+**LEADERSHIP (only these people — do not invent others):**
+- CTO of Emora (Head of Technology): Rudransh Arora
+- CEO of Emora (President): Pranav Ramnath
+- CFO of Emora (Head of Finance): Inesh Ihom Saifullah
+- CMO of Emora (Head of Marketing): Harshadha Ganapathiraman
+- CPO of Emora (Head of Productions): Ponmanikandan Ponraj
+- COO of Emora (Head of Personal Relations): Purvi Gupta
+
 **ORDERING & PAYMENT (Order Page):**
 - Product: Emora Feelings Board — S$34.99 each
 - Shipping: Free (S$0, self-collection at GIIS Smart Campus, Singapore)
@@ -34,9 +42,7 @@ Guidelines:
 // Names/titles the model must never invent. If the response contains any of
 // these, we replace it with a safe canned reply instead of hallucinating.
 const DISALLOWED_TERMS = [
-  "CTO", "CEO", "founder", "co-founder", "president", "director",
   "Muhammad", "Danial", "Sofia", "Latorre", "Chen",
-  "chief technology", "chief executive", "head of", "chairman", "treasurer", "secretary",
   "Nemotron", "NVIDIA", "Nvidia", "nvidia",
   "I am an AI", "language model", "large language model",
   "created by NVIDIA", "trained by NVIDIA",
@@ -64,7 +70,7 @@ function isOffTopic(text: string): boolean {
 }
 
 const SAFE_FALLBACK =
-  "I don't have information about Emora's team or leadership. I can help you with questions about our products, our mission, or how to contact us.";
+  "I only have information about Emora's listed leadership. I can help you with questions about our products, our mission, or how to contact us.";
 
 const OFF_TOPIC_FALLBACK =
   "I can only help with questions about Emora — our communication board, ordering, mission, or how to contact us. I'm not able to answer questions about math, coding, cryptocurrency, or other topics.";
