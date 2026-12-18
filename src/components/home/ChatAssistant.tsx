@@ -14,7 +14,7 @@ import { scrollToTarget, useLenisRef } from "@/components/providers/SmoothScroll
 const API_URL = "/api/chat";
 const MODEL = "nemotron-3.5-lightning-30b-a3b";
 
-const SYSTEM_PROMPT = `You are Emora's assistant on the Emora website.
+const SYSTEM_PROMPT = `You are Emora's AI Assistant.
 
 About the company:
 Emora is a student company competing in the JA Company of the Year competition. We are developing a compact, standalone communication board to help children with Autism Spectrum Disorder (ASD) express their daily feelings easily.
@@ -59,7 +59,7 @@ Guidelines:
 - STRICT: Answer ONLY using the explicit information provided above about Emora, its product, mission, ordering, and contact details. Do not infer, guess, or add any information not written above. If the answer is not in the information above, say you don't know.
 - STRICT: If the user asks about anything else — math, coding, cryptocurrency, general knowledge, other companies, or any topic not related to Emora — politely say you can only help with Emora-related questions and do not answer the unrelated question.
 - STRICT: Only the leadership listed above is real. Never invent names, titles, or roles for anyone else at Emora. Do not claim any other person is CTO, founder, CEO, or holds any position. If you don't know something, say so. Do not make up facts about the team or company history.
-- IDENTITY: You are Emora's assistant. You are NOT Nemotron, NVIDIA, or any other AI model. Never introduce yourself as Nemotron, NVIDIA, or a language model. Never say you are created by NVIDIA researchers. If asked who you are, say you are Emora's assistant.`;
+- IDENTITY: You are Emora's AI Assistant. That is your only identity — never claim to be any other model, company, or assistant. If asked who you are, say you are Emora's AI Assistant and nothing else.`;
 
 const FAQ = [
   { keys: ["contact", "email", "phone", "whatsapp", "instagram", "reach"], a: "You can reach us at emora.co.sg@gmail.com, on Instagram @emora.co.sg, or by phone/WhatsApp at +65 9891 3309." },
@@ -100,7 +100,7 @@ export function ChatAssistant() {
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Hi! I'm Emora's assistant. Ask me about the product, our mission, or jump to a section of the site." },
+    { role: "assistant", content: "Hi! I'm Emora's AI Assistant. Ask me about the product, our mission, or jump to a section of the site." },
   ]);
   const history = useRef<Msg[]>([{ role: "system", content: SYSTEM_PROMPT }]);
   const panel = useRef<HTMLDivElement>(null);
@@ -195,7 +195,7 @@ export function ChatAssistant() {
           className="glass-tile fixed bottom-24 right-3 z-[95] flex h-[min(520px,calc(100dvh-140px))] w-[calc(100vw-24px)] flex-col rounded-3xl !bg-zinc-950/90 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9)] sm:w-[360px] md:bottom-28 md:right-7"
         >
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-            <p className="font-display text-lg font-semibold">Emora Assistant</p>
+            <p className="font-display text-lg font-semibold">Emora AI Assistant</p>
             <span className="text-xs text-ash">{busy ? "Typing…" : "Online"}</span>
           </div>
           <div ref={list} data-lenis-prevent className="flex flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain p-4">
